@@ -55,7 +55,7 @@ public class SysUserController extends AbstractController {
 //		}
 		PageUtils page = sysUserService.queryPage(params);
 
-		return R.ok().put("page", page);
+		return R.ok().put("data", page);
 	}
 	
 	/**
@@ -100,7 +100,7 @@ public class SysUserController extends AbstractController {
 		List<Long> roleIdList = sysUserRoleService.queryRoleIdList(userId);
 		user.setRoleIdList(roleIdList);
 		
-		return R.ok().put("user", user);
+		return R.ok().put("data", user);
 	}
 	
 	/**

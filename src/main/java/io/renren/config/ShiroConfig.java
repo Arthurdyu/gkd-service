@@ -60,8 +60,10 @@ public class ShiroConfig {
         filterMap.put("/swagger-resources/**", "anon");
         filterMap.put("/captcha.jpg", "anon");
         filterMap.put("/aaa.txt", "anon");
-        filterMap.put("/**", "jwt");
         filterMap.put("/sys/user/**", "anon");
+        filterMap.put("/home/sunburst/**", "anon");
+        filterMap.put("/search/**", "anon");
+        filterMap.put("/**", "jwt");
         shiroFilter.setFilterChainDefinitionMap(filterMap);
 
         return shiroFilter;
