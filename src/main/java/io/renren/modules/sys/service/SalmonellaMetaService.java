@@ -1,7 +1,10 @@
 package io.renren.modules.sys.service;
 
+import io.renren.common.utils.PageUtils;
 import io.renren.modules.sys.entity.SalmonellaMeta;
 import com.baomidou.mybatisplus.extension.service.IService;
+
+import java.util.Map;
 
 /**
 * @author yearn
@@ -10,4 +13,13 @@ import com.baomidou.mybatisplus.extension.service.IService;
 */
 public interface SalmonellaMetaService extends IService<SalmonellaMeta> {
 
+    PageUtils queryPage(Map<String, Object> params);
+
+    String getArgList(String strain);
+
+    String getPlasmidList(String strain);
+
+    Map<String, Object> getCountryStatistics(String country);
+
+    Map<String, Object> getYearStatistics(String year);
 }

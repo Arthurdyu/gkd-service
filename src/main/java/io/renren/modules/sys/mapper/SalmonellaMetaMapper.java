@@ -2,6 +2,11 @@ package io.renren.modules.sys.mapper;
 
 import io.renren.modules.sys.entity.SalmonellaMeta;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Select;
+
+import java.util.List;
+import java.util.Map;
 
 /**
 * @author yearn
@@ -9,8 +14,26 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 * @createDate 2025-08-21 19:28:00
 * @Entity io.renren.modules.sys.entity.SalmonellaMeta
 */
+@Mapper
 public interface SalmonellaMetaMapper extends BaseMapper<SalmonellaMeta> {
 
+
+    @Select("SELECT arg_list FROM salmonella_meta WHERE strain = #{strain}")
+    String getArgList(String strain);
+
+    @Select("SELECT plasmid_list FROM salmonella_meta WHERE strain = #{strain}")
+    String getPlasmidList(String strain);
+
+    /*
+    * 统计国家及其数量
+    * */
+    @Select("SELECT country, COUNT(*) as count FROM salmonella_meta WHERE country IS NOT NULL AND country != '' GROUP BY country ORDER BY count DESC")
+    List<Map<String, Object>> getCountryStatistics();
+
+
+
+    @Select("SELECT collection_year, COUNT(*) as count FROM salmonella_meta WHERE collection_year IS NOT NULL AND collection_year != '' GROUP BY collection_year ORDER BY collection_year ASC")
+    List<Map<String, Object>> getYearStatistics();
 }
 
 

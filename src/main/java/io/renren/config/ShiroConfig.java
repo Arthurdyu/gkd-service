@@ -61,8 +61,9 @@ public class ShiroConfig {
         filterMap.put("/captcha.jpg", "anon");
         filterMap.put("/aaa.txt", "anon");
         filterMap.put("/sys/user/**", "anon");
-        filterMap.put("/home/sunburst/**", "anon");
+        filterMap.put("/home/**", "anon");
         filterMap.put("/search/**", "anon");
+        filterMap.put("/resource/**", "anon");
         filterMap.put("/**", "jwt");
         shiroFilter.setFilterChainDefinitionMap(filterMap);
 

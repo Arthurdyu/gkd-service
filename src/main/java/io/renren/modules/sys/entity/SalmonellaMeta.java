@@ -82,11 +82,13 @@ public class SalmonellaMeta implements Serializable {
     /**
      * 
      */
+    @TableField("subspecies_1")
     private String subspecies1;
 
     /**
      * 
      */
+    @TableField("subspecies_2")
     private String subspecies2;
 
     /**

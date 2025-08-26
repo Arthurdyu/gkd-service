@@ -1,10 +1,18 @@
 package io.renren.modules.sys.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import io.renren.common.utils.PageUtils;
+import io.renren.common.utils.Query;
 import io.renren.modules.sys.entity.SalmonellaMeta;
 import io.renren.modules.sys.service.SalmonellaMetaService;
 import io.renren.modules.sys.mapper.SalmonellaMetaMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.*;
 
 /**
 * @author yearn
@@ -15,6 +23,215 @@ import org.springframework.stereotype.Service;
 public class SalmonellaMetaServiceImpl extends ServiceImpl<SalmonellaMetaMapper, SalmonellaMeta>
     implements SalmonellaMetaService{
 
+    @Autowired
+    private SalmonellaMetaMapper salmonellaMetaMapper;
+
+    @Override
+    public PageUtils queryPage(Map<String, Object> params) {
+        // 获取查询参数
+        String strain = (String) params.get("strain");
+        String subspecies = (String) params.get("subspecies");
+        String serovar = (String) params.get("serovar");
+        String st = (String) params.get("st");
+        String isolationSource = (String) params.get("isolationSource");
+        String host = (String) params.get("host");
+        String collectionYear = (String) params.get("collectionYear");
+        String country = (String) params.get("country");
+        String oneHealth = (String) params.get("oneHealth");
+        String oneHealth2 = (String) params.get("oneHealth2");
+        String oneHealth3 = (String) params.get("oneHealth3");
+        Integer argNumber = (Integer) params.get("argNumber");
+        Integer vfNumber = (Integer) params.get("vfNumber");
+        String invasive = (String) params.get("invasive");
+
+        // 构建查询条件
+        QueryWrapper<SalmonellaMeta> wrapper = new QueryWrapper<>();
+
+        // 收集需要返回的字段
+        Set<String> selectFields = new HashSet<>();
+        selectFields.add("strain"); // 至少包含主键或基本字段
+
+        // 字符串类型的模糊查询
+        if (StringUtils.isNotBlank(strain)) {
+            wrapper.like("strain", strain);
+        }
+        selectFields.add("strain");
+
+        if (StringUtils.isNotBlank(subspecies)) {
+            wrapper.eq("subspecies_1", subspecies);
+        }
+        selectFields.add("subspecies_1");
+
+        if (StringUtils.isNotBlank(serovar)) {
+            wrapper.eq("serovar", serovar);
+        }
+        selectFields.add("serovar");
+
+        if (StringUtils.isNotBlank(st)) {
+            wrapper.eq("st", st);
+        }
+        selectFields.add("st");
+
+        if (StringUtils.isNotBlank(isolationSource)) {
+            wrapper.eq("isolation_source", isolationSource);
+        }
+        selectFields.add("isolation_source");
+
+        if (StringUtils.isNotBlank(host)) {
+            wrapper.eq("host", host);
+        }
+        selectFields.add("host");
+
+
+        if (StringUtils.isNotBlank(collectionYear)) {
+            wrapper.eq("collection_year", collectionYear);
+        }
+        selectFields.add("collection_year");
+
+        if (StringUtils.isNotBlank(country)) {
+            wrapper.eq("country", country);
+        }
+        selectFields.add("country");
+
+        if (StringUtils.isNotBlank(oneHealth)) {
+            wrapper.eq("one_health", oneHealth);
+        }
+        selectFields.add("one_health");
+
+        if (StringUtils.isNotBlank(oneHealth2)) {
+            wrapper.eq("one_health_secondary", oneHealth2);
+        }
+        selectFields.add("one_health_secondary");
+
+        if (StringUtils.isNotBlank(oneHealth3)) {
+            wrapper.eq("one_health_tertiary", oneHealth3);
+        }
+        selectFields.add("one_health_tertiary");
+
+        if (StringUtils.isNotBlank(invasive)) {
+            wrapper.eq("invasive_index", invasive);
+        }
+        selectFields.add("invasive_index");
+
+        // 数值类型的精确查询
+        if (argNumber != null) {
+            wrapper.eq("arg_number", argNumber);
+        }
+        selectFields.add("arg_number");
+
+        if (vfNumber != null) {
+            wrapper.eq("vf_number", vfNumber);
+        }
+        selectFields.add("vf_number");
+
+        // 指定要返回的字段
+        if (!selectFields.isEmpty()) {
+            wrapper.select(selectFields.toArray(new String[0]));
+        }
+
+        //分页查询
+        IPage<SalmonellaMeta> page = this.page(
+                new Query<SalmonellaMeta>().getPage(params),
+                wrapper
+        );
+        return new PageUtils(page);
+    }
+
+    @Override
+    public String getArgList(String strain) {
+        return salmonellaMetaMapper.getArgList(strain);
+    }
+
+    @Override
+    public String getPlasmidList(String strain) {
+        return salmonellaMetaMapper.getPlasmidList(strain);
+    }
+
+    @Override
+    public Map<String, Object> getCountryStatistics(String country) {
+        Map<String, Object> result = new HashMap<>();
+
+        if (country != null && !country.isEmpty()) {
+            // 如果指定了国家，只返回该国家的数量
+            QueryWrapper<SalmonellaMeta> wrapper = new QueryWrapper<>();
+            wrapper.eq("country", country);
+            wrapper.select("country");
+
+            Integer count = this.count(wrapper);
+
+            result.put("total", 1);
+
+            // 构建列表数据
+            List<Map<String, Object>> list = new ArrayList<>();
+            Map<String, Object> item = new HashMap<>();
+            item.put("country", country);
+            item.put("number", count);
+            list.add(item);
+
+            result.put("list", list);
+        } else {
+            // 如果没有指定国家，返回所有国家的统计数据
+            List<Map<String, Object>> countryStats = salmonellaMetaMapper.getCountryStatistics();
+
+            // 计算总数
+            int total = countryStats.size();
+            result.put("total", total);
+
+            // 构建列表数据
+            List<Map<String, Object>> list = new ArrayList<>();
+            for (Map<String, Object> stat : countryStats) {
+                Map<String, Object> item = new HashMap<>();
+                item.put("country", stat.get("country"));
+                item.put("number", stat.get("count"));
+                list.add(item);
+            }
+
+            result.put("list", list);
+        }
+
+        return result;
+    }
+
+    @Override
+    public Map<String, Object> getYearStatistics(String year) {
+        Map<String, Object> result = new HashMap<>();
+
+        if (year != null && !year.isEmpty()) {
+            // 如果指定了年份，只返回该年份的数量
+            QueryWrapper<SalmonellaMeta> wrapper = new QueryWrapper<>();
+            wrapper.eq("collection_year", year);
+
+            Integer count = this.count(wrapper);
+
+            result.put("total", 1);
+
+            // 构建列表数据
+            List<Map<String, Object>> list = new ArrayList<>();
+            Map<String, Object> item = new HashMap<>();
+            item.put("year", year);
+            item.put("number", count);
+            list.add(item);
+            result.put("list", list);
+        } else {
+            // 如果没有指定年份，返回所有年份的统计数据
+            List<Map<String, Object>> yearStats = salmonellaMetaMapper.getYearStatistics();
+
+            // 计算总数
+            int total = yearStats.size();
+            result.put("total", total);
+
+            // 构建列表数据
+            List<Map<String, Object>> list = new ArrayList<>();
+            for (Map<String, Object> stat : yearStats) {
+                Map<String, Object> item = new HashMap<>();
+                item.put("year", stat.get("collection_year"));
+                item.put("number", stat.get("count"));
+                list.add(item);
+            }
+            result.put("list", list);
+        }
+        return result;
+    }
 }
 
 
