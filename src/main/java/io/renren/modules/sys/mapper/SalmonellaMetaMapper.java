@@ -30,10 +30,25 @@ public interface SalmonellaMetaMapper extends BaseMapper<SalmonellaMeta> {
     @Select("SELECT country, COUNT(*) as count FROM salmonella_meta WHERE country IS NOT NULL AND country != '' GROUP BY country ORDER BY count DESC")
     List<Map<String, Object>> getCountryStatistics();
 
-
+    /*
+    * 统计年份及其数量
+    * */
 
     @Select("SELECT collection_year, COUNT(*) as count FROM salmonella_meta WHERE collection_year IS NOT NULL AND collection_year != '' GROUP BY collection_year ORDER BY collection_year ASC")
     List<Map<String, Object>> getYearStatistics();
+
+
+    /*
+    * 统计serovar及其数量
+    * */
+    @Select("SELECT serovar as name, COUNT(*) as value FROM salmonella_meta WHERE serovar IS NOT NULL AND serovar != '' GROUP BY serovar ORDER BY COUNT(*) DESC")
+    List<Map<String, Object>> getSerovarStatistics();
+
+
+
+
+
+
 }
 
 

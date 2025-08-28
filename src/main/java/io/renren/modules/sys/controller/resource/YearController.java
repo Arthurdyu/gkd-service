@@ -11,6 +11,12 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * 步骤
+ * 1.写controller
+ * 2.在controller调用service
+ * 3.在service调用mapper
+ **/
 @RestController
 @RequestMapping("/resource")
 public class YearController {
