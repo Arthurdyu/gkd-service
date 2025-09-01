@@ -29,8 +29,8 @@ public class Query<T> {
 
     public IPage<T> getPage(Map<String, Object> params, String defaultOrderField, boolean isAsc) {
         //分页参数
-        long curPage = 1;
-        long limit = 10;
+        long curPage = params.get("curPage") != null ? Integer.parseInt(params.get("curPage").toString()) : 1;
+        long limit = params.get("limit") != null ? Integer.parseInt(params.get("limit").toString()) : 10;
 
         if(params.get(Constant.PAGE) != null){
             curPage = Long.parseLong((String)params.get(Constant.PAGE));

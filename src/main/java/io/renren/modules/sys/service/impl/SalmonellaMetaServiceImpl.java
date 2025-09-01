@@ -292,6 +292,18 @@ public class SalmonellaMetaServiceImpl extends ServiceImpl<SalmonellaMetaMapper,
         return result;
     }
 
+    @Override
+    public Map<String, Object> getSerovarSTCorrespondenceData(String serovar, String st, Integer number) {
+        // 查询数据库获取血清型和ST型的对应关系数据
+        List<Map<String, Object>> dataList = this.baseMapper.getSerovarSTCorrespondenceData(serovar, st, number);
+
+        // 构造返回结果
+        Map<String, Object> result = new HashMap<>();
+        result.put("list", dataList);
+
+        return result;
+    }
+
 }
 
 

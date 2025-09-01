@@ -45,10 +45,7 @@ public interface SalmonellaMetaMapper extends BaseMapper<SalmonellaMeta> {
     List<Map<String, Object>> getSerovarStatistics();
 
 
-
-
-
-
+    List<Map<String, Object>> getSerovarSTCorrespondenceData(String serovar, String st, Integer number);
 }
 
 
