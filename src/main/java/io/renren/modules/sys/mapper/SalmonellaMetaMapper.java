@@ -46,6 +46,9 @@ public interface SalmonellaMetaMapper extends BaseMapper<SalmonellaMeta> {
 
 
     List<Map<String, Object>> getSerovarSTCorrespondenceData(String serovar, String st, Integer number);
+
+    @Select("SELECT st as name, COUNT(*) as value FROM salmonella_meta WHERE st IS NOT NULL AND st != '' GROUP BY st ORDER BY COUNT(*) DESC")
+    List<Map<String, Object>> getSTStatistics();
 }
 
 

@@ -304,6 +304,65 @@ public class SalmonellaMetaServiceImpl extends ServiceImpl<SalmonellaMetaMapper,
         return result;
     }
 
+    @Override
+    public Map<String, Object> getSTStatistics(String st) {
+        Map<String, Object> result = new HashMap<>();
+        if (st != null && !st.isEmpty()) {
+            // 如果指定了st，只返回该st的数量
+            QueryWrapper<SalmonellaMeta> wrapper = new QueryWrapper<>();
+            wrapper.eq("st", st);
+
+            Integer count = this.count(wrapper);
+
+            result.put("total", 1);
+
+            // 构建列表数据
+            List<Map<String, Object>> list = new ArrayList<>();
+            Map<String, Object> item = new HashMap<>();
+            item.put("st", st);
+            item.put("number", count);
+            list.add(item);
+            result.put("list", list);
+        } else {
+            // 如果没有指血清型，返回所有血清型的统计数据
+            List<Map<String, Object>> allSTStats = salmonellaMetaMapper.getSTStatistics();
+
+            // 计算总数
+            int total = allSTStats.size();
+            result.put("total", total);
+
+            // 构建列表数据
+            List<Map<String, Object>> list = new ArrayList<>();
+
+            // 取前10个血清型
+            int topCount = Math.min(10, allSTStats.size());
+            for (int i = 0; i < topCount; i++) {
+                Map<String, Object> stat = allSTStats.get(i);
+                Map<String, Object> item = new HashMap<>();
+                item.put("st", stat.get("name"));
+                item.put("number", stat.get("value"));
+                list.add(item);
+            }
+
+            // 计算并添加OtherSerovars
+            if (allSTStats.size() > 10) {
+                long otherCount = 0;
+                for (int i = 10; i < allSTStats.size(); i++) {
+                    Map<String, Object> stat = allSTStats.get(i);
+                    otherCount += ((Number) stat.get("value")).longValue();
+                }
+                Map<String, Object> otherItem = new HashMap<>();
+                otherItem.put("st", "OtherST");
+                otherItem.put("number", otherCount);
+                list.add(otherItem);
+            }
+
+            result.put("list", list);
+            return result;
+        }
+        return result;
+    }
+
 }
 
 
