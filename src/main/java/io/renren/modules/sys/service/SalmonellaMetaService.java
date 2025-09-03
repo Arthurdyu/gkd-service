@@ -19,7 +19,7 @@ public interface SalmonellaMetaService extends IService<SalmonellaMeta> {
 
     String getPlasmidList(String strain);
 
-    Map<String, Object> getCountryStatistics(String country);
+    Map<String, Object> getCountryStatistics(Map<String, Object> params);
 
     Map<String, Object> getYearStatistics(String year);
     Map<String, Object> getSerovarStatistics(String serovar);

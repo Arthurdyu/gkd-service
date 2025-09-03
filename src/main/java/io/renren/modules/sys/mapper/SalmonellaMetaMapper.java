@@ -1,8 +1,12 @@
 package io.renren.modules.sys.mapper;
 
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Constants;
 import io.renren.modules.sys.entity.SalmonellaMeta;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
@@ -49,6 +53,16 @@ public interface SalmonellaMetaMapper extends BaseMapper<SalmonellaMeta> {
 
     @Select("SELECT st as name, COUNT(*) as value FROM salmonella_meta WHERE st IS NOT NULL AND st != '' GROUP BY st ORDER BY COUNT(*) DESC")
     List<Map<String, Object>> getSTStatistics();
+
+    @Select("SELECT country, COUNT(*) AS count " +
+            "FROM salmonella_meta " +
+            "${ew.customSqlSegment} " +
+            "GROUP BY country " +
+            "HAVING country IS NOT NULL AND country != '' " +
+            "ORDER BY count DESC")
+    List<Map<String, Object>> getCountryStatisticsWithConditions(
+            @Param("ew") QueryWrapper<SalmonellaMeta> wrapper
+    );
 }
 
 

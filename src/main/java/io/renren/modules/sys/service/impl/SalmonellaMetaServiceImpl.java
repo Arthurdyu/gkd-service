@@ -148,20 +148,81 @@ public class SalmonellaMetaServiceImpl extends ServiceImpl<SalmonellaMetaMapper,
     }
 
     @Override
-    public Map<String, Object> getCountryStatistics(String country) {
+    public Map<String, Object> getCountryStatistics(Map<String, Object> params) {
         Map<String, Object> result = new HashMap<>();
 
-        if (country != null && !country.isEmpty()) {
-            // 如果指定了国家，只返回该国家的数量
-            QueryWrapper<SalmonellaMeta> wrapper = new QueryWrapper<>();
-            wrapper.eq("country", country);
-            wrapper.select("country");
+        // 获取查询参数
+        String country = (String) params.get("country");
+        String serovar = (String) params.get("serovar");
+        String st = (String) params.get("st");
+        String host = (String) params.get("host");
+        String onehealth = (String) params.get("oneHealth");
+        String yearStart = (String) params.get("yearStart");
+        String yearEnd = (String) params.get("yearEnd");
 
-            Integer count = this.count(wrapper);
+        // 构建查询条件
+        QueryWrapper<SalmonellaMeta> wrapper = new QueryWrapper<>();
+
+        // 添加筛选条件
+        if (StringUtils.isNotBlank(country)) {
+            wrapper.eq("country", country);
+        }
+
+        if (StringUtils.isNotBlank(serovar)) {
+            wrapper.eq("serovar", serovar);
+        }
+
+        //ST需要进行模糊匹配
+        if (StringUtils.isNotBlank(st)) {
+            if (st.startsWith("ST")) {
+                // 如果参数已经包含 "ST" 前缀，直接使用
+                wrapper.eq("st", st);
+            } else {
+                // 否则添加 "ST" 前缀
+                wrapper.eq("st", "ST" + st);
+            }
+        }
+
+
+        if (StringUtils.isNotBlank(host)) {
+            wrapper.eq("host", host);
+        }
+
+        if (StringUtils.isNotBlank(onehealth)) {
+            wrapper.eq("one_health", onehealth);
+        }
+
+        // 年份范围查询
+        if (StringUtils.isNotBlank(yearStart) && StringUtils.isNotBlank(yearEnd)) {
+            try {
+                int startYear = Integer.parseInt(yearStart);
+                int endYear = Integer.parseInt(yearEnd);
+                wrapper.between("collection_year", startYear, endYear);
+            } catch (NumberFormatException e) {
+                // 年份格式错误，忽略
+            }
+        } else if (StringUtils.isNotBlank(yearStart)) {
+            try {
+                int startYear = Integer.parseInt(yearStart);
+                wrapper.ge("collection_year", startYear);
+            } catch (NumberFormatException e) {
+                // 忽略
+            }
+        } else if (StringUtils.isNotBlank(yearEnd)) {
+            try {
+                int endYear = Integer.parseInt(yearEnd);
+                wrapper.le("collection_year", endYear);
+            } catch (NumberFormatException e) {
+                // 忽略
+            }
+        }
+
+        // 如果指定了国家，只返回该国家的数量
+        if (StringUtils.isNotBlank(country)) {
+            Integer count = this.salmonellaMetaMapper.selectCount(wrapper);
 
             result.put("total", 1);
 
-            // 构建列表数据
             List<Map<String, Object>> list = new ArrayList<>();
             Map<String, Object> item = new HashMap<>();
             item.put("country", country);
@@ -169,20 +230,24 @@ public class SalmonellaMetaServiceImpl extends ServiceImpl<SalmonellaMetaMapper,
             list.add(item);
 
             result.put("list", list);
-        } else {
-            // 如果没有指定国家，返回所有国家的统计数据
-            List<Map<String, Object>> countryStats = salmonellaMetaMapper.getCountryStatistics();
+        }
+        // 如果未指定国家，按国家分组统计
+        else {
+            // 确保 country 不为 null 或空
+            wrapper.isNotNull("country").ne("country", "");
 
-            // 计算总数
+            // 使用数据库聚合查询
+            List<Map<String, Object>> countryStats = salmonellaMetaMapper.getCountryStatisticsWithConditions(wrapper);
+
             int total = countryStats.size();
             result.put("total", total);
 
-            // 构建列表数据
+            // 转换为前端需要的格式：{ country: "China", number: 100 }
             List<Map<String, Object>> list = new ArrayList<>();
             for (Map<String, Object> stat : countryStats) {
                 Map<String, Object> item = new HashMap<>();
                 item.put("country", stat.get("country"));
-                item.put("number", stat.get("count"));
+                item.put("number", stat.get("count")); // 注意：数据库返回字段是 count
                 list.add(item);
             }
 
@@ -191,6 +256,9 @@ public class SalmonellaMetaServiceImpl extends ServiceImpl<SalmonellaMetaMapper,
 
         return result;
     }
+
+
+
 
     @Override
     public Map<String, Object> getYearStatistics(String year) {
