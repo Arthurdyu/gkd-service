@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="io.renren.modules.sys.mapper.SalmonellaMetaMapper">
+
+    <resultMap id="BaseResultMap" type="io.renren.modules.sys.entity.SalmonellaMeta">
+            <result property="strain" column="strain" jdbcType="VARCHAR"/>
+            <result property="collectionYear" column="collection_year" jdbcType="INTEGER"/>
+            <result property="country" column="country" jdbcType="VARCHAR"/>
+            <result property="isolationSource" column="isolation_source" jdbcType="VARCHAR"/>
+            <result property="host" column="host" jdbcType="VARCHAR"/>
+            <result property="oneHealth" column="one_health" jdbcType="VARCHAR"/>
+            <result property="oneHealthSecondary" column="one_health_secondary" jdbcType="VARCHAR"/>
+            <result property="oneHealthTertiary" column="one_health_tertiary" jdbcType="VARCHAR"/>
+            <result property="sourceOfAnimalHuman" column="source_of_animal_human" jdbcType="VARCHAR"/>
+            <result property="originalCopy" column="original_copy" jdbcType="VARCHAR"/>
+            <result property="diseaseDetail" column="disease_detail" jdbcType="VARCHAR"/>
+            <result property="hostSpeciesClassfication" column="host_species_classfication" jdbcType="VARCHAR"/>
+            <result property="serovar" column="serovar" jdbcType="VARCHAR"/>
+            <result property="subspecies1" column="subspecies_1" jdbcType="VARCHAR"/>
+            <result property="subspecies2" column="subspecies_2" jdbcType="VARCHAR"/>
+            <result property="st" column="st" jdbcType="VARCHAR"/>
+            <result property="argNumber" column="arg_number" jdbcType="INTEGER"/>
+            <result property="argList" column="arg_list" jdbcType="VARCHAR"/>
+            <result property="tetracycline" column="tetracycline" jdbcType="INTEGER"/>
+            <result property="aminoglycoside" column="aminoglycoside" jdbcType="INTEGER"/>
+            <result property="betalactam" column="betalactam" jdbcType="INTEGER"/>
+            <result property="amphenicol" column="amphenicol" jdbcType="INTEGER"/>
+            <result property="quinolone" column="quinolone" jdbcType="INTEGER"/>
+            <result property="sulphonamide" column="sulphonamide" jdbcType="INTEGER"/>
+            <result property="trimethoprim" column="trimethoprim" jdbcType="INTEGER"/>
+            <result property="macrolide" column="macrolide" jdbcType="INTEGER"/>
+            <result property="fosfomycin" column="fosfomycin" jdbcType="INTEGER"/>
+            <result property="lincosamide" column="lincosamide" jdbcType="INTEGER"/>
+            <result property="polymyxin" column="polymyxin" jdbcType="INTEGER"/>
+            <result property="glycopeptide" column="glycopeptide" jdbcType="INTEGER"/>
+            <result property="carbapenemY" column="carbapenem_y" jdbcType="INTEGER"/>
+            <result property="thirdGenerationEphalosporins" column="third_generation_ephalosporins" jdbcType="INTEGER"/>
+            <result property="fiveKeyArgs" column="five_key_args" jdbcType="INTEGER"/>
+            <result property="pasmidNumber" column="pasmid_number" jdbcType="INTEGER"/>
+            <result property="plasmidList" column="plasmid_list" jdbcType="VARCHAR"/>
+            <result property="invasiveIndex" column="invasive_index" jdbcType="DOUBLE"/>
+            <result property="vfNumber" column="vf_number" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        strain,collection_year,country,
+        isolation_source,host,one_health,
+        one_health_secondary,one_health_tertiary,source_of_animal_human,
+        original_copy,disease_detail,host_species_classfication,
+        serovar,subspecies_1,subspecies_2,
+        st,arg_number,arg_list,
+        tetracycline,aminoglycoside,betalactam,
+        amphenicol,quinolone,sulphonamide,
+        trimethoprim,macrolide,fosfomycin,
+        lincosamide,polymyxin,glycopeptide,
+        carbapenem_y,third_generation_ephalosporins,five_key_args,
+        pasmid_number,plasmid_list,invasive_index,
+        vf_number
+    </sql>
+
+    <select id="getSerovarSTCorrespondenceData" resultType="map">
+        SELECT
+        serovar,
+        st,
+        number
+        FROM (
+        SELECT
+        serovar,
+        st,
+        number,
+        serovar_total_count,
+        ROW_NUMBER() OVER (PARTITION BY serovar ORDER BY
+        CASE WHEN st = 'OtherST' THEN 1 ELSE 0 END,
+        number DESC
+        ) as rn
+        FROM (
+        SELECT
+        serovar,
+        st,
+        number,
+        SUM(number) OVER (PARTITION BY serovar) as serovar_total_count
+        FROM (
+        SELECT
+        serovar,
+        st,
+        number
+        FROM (
+        SELECT
+        serovar,
+        st,
+        number,
+        ROW_NUMBER() OVER (PARTITION BY serovar ORDER BY number DESC) as rn
+        FROM (
+        SELECT
+        serovar,
+        st,
+        COUNT(*) as number
+        FROM salmonella_meta
+        WHERE serovar IN (
+        SELECT serovar
+        FROM (
+        SELECT
+        serovar,
+        ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC) as serovar_rank
+        FROM salmonella_meta
+        GROUP BY serovar
+        ) top_serovars
+        WHERE serovar_rank &lt;= 10
+        )
+        GROUP BY serovar, st
+        ) st_counts
+        ) ranked_st
+        WHERE rn &lt;= 2
+
+        UNION ALL
+
+        SELECT
+        serovar,
+        'OtherST' as st,
+        total_count - top2_count as number
+        FROM (
+        SELECT
+        t1.serovar,
+        t1.total_count,
+        COALESCE(t2.top2_count, 0) as top2_count
+        FROM (
+        SELECT
+        serovar,
+        COUNT(*) as total_count
+        FROM salmonella_meta
+        WHERE serovar IN (
+        SELECT serovar
+        FROM (
+        SELECT
+        serovar,
+        ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC) as serovar_rank
+        FROM salmonella_meta
+        GROUP BY serovar
+        ) top_serovars
+        WHERE serovar_rank &lt;= 10
+        )
+        GROUP BY serovar
+        ) t1
+        LEFT JOIN (
+        SELECT
+        serovar,
+        SUM(number) as top2_count
+        FROM (
+        SELECT
+        serovar,
+        number
+        FROM (
+        SELECT
+        serovar,
+        st,
+        COUNT(*) as number,
+        ROW_NUMBER() OVER (PARTITION BY serovar ORDER BY COUNT(*) DESC) as rn
+        FROM salmonella_meta
+        WHERE serovar IN (
+        SELECT serovar
+        FROM (
+        SELECT
+        serovar,
+        ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC) as serovar_rank
+        FROM salmonella_meta
+        GROUP BY serovar
+        ) top_serovars
+        WHERE serovar_rank &lt;= 10
+        )
+        GROUP BY serovar, st
+        ) st_ranked
+        WHERE rn &lt;= 2
+        ) top_st_counts
+        GROUP BY serovar
+        ) t2 ON t1.serovar = t2.serovar
+        ) diff_counts
+        WHERE total_count > top2_count
+        ) combined_results
+        ) results_with_total
+        ) final_results
+        ORDER BY
+        serovar_total_count DESC,
+        serovar,
+        CASE WHEN st = 'OtherST' THEN 1 ELSE 0 END,
+        number DESC
+        <if test="number != null">
+            LIMIT #{number}
+        </if>
+    </select>
+
+    <!--    <select id="getSerovarSTCorrespondenceData" resultType="map">-->
+<!--        SELECT-->
+<!--        serovar,-->
+<!--        st,-->
+<!--        number-->
+<!--        FROM (-->
+<!--        SELECT-->
+<!--        serovar,-->
+<!--        st,-->
+<!--        number,-->
+<!--        ROW_NUMBER() OVER (PARTITION BY serovar ORDER BY number DESC) as rn-->
+<!--        FROM (-->
+<!--        SELECT-->
+<!--        serovar,-->
+<!--        st,-->
+<!--        COUNT(*) as number-->
+<!--        FROM salmonella_meta-->
+<!--        WHERE serovar IN (-->
+<!--        SELECT serovar-->
+<!--        FROM (-->
+<!--        SELECT-->
+<!--        serovar,-->
+<!--        ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC) as serovar_rank-->
+<!--        FROM salmonella_meta-->
+<!--        GROUP BY serovar-->
+<!--        ) top_serovars-->
+<!--        WHERE serovar_rank &lt;= 10-->
+<!--        )-->
+<!--        GROUP BY serovar, st-->
+<!--        ) st_counts-->
+<!--        ) ranked_st-->
+<!--        WHERE rn &lt;= 2-->
+
+<!--        UNION ALL-->
+
+<!--        SELECT-->
+<!--        serovar,-->
+<!--        'OtherST' as st,-->
+<!--        total_count - top2_count as number-->
+<!--        FROM (-->
+<!--        SELECT-->
+<!--        t1.serovar,-->
+<!--        t1.total_count,-->
+<!--        COALESCE(t2.top2_count, 0) as top2_count-->
+<!--        FROM (-->
+<!--        SELECT-->
+<!--        serovar,-->
+<!--        COUNT(*) as total_count-->
+<!--        FROM salmonella_meta-->
+<!--        WHERE serovar IN (-->
+<!--        SELECT serovar-->
+<!--        FROM (-->
+<!--        SELECT-->
+<!--        serovar,-->
+<!--        ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC) as serovar_rank-->
+<!--        FROM salmonella_meta-->
+<!--        GROUP BY serovar-->
+<!--        ) top_serovars-->
+<!--        WHERE serovar_rank &lt;= 10-->
+<!--        )-->
+<!--        GROUP BY serovar-->
+<!--        ) t1-->
+<!--        LEFT JOIN (-->
+<!--        SELECT-->
+<!--        serovar,-->
+<!--        SUM(number) as top2_count-->
+<!--        FROM (-->
+<!--        SELECT-->
+<!--        serovar,-->
+<!--        number-->
+<!--        FROM (-->
+<!--        SELECT-->
+<!--        serovar,-->
+<!--        st,-->
+<!--        COUNT(*) as number,-->
+<!--        ROW_NUMBER() OVER (PARTITION BY serovar ORDER BY COUNT(*) DESC) as rn-->
+<!--        FROM salmonella_meta-->
+<!--        WHERE serovar IN (-->
+<!--        SELECT serovar-->
+<!--        FROM (-->
+<!--        SELECT-->
+<!--        serovar,-->
+<!--        ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC) as serovar_rank-->
+<!--        FROM salmonella_meta-->
+<!--        GROUP BY serovar-->
+<!--        ) top_serovars-->
+<!--        WHERE serovar_rank &lt;= 10-->
+<!--        )-->
+<!--        GROUP BY serovar, st-->
+<!--        ) st_ranked-->
+<!--        WHERE rn &lt;= 2-->
+<!--        ) top_st_counts-->
+<!--        GROUP BY serovar-->
+<!--        ) t2 ON t1.serovar = t2.serovar-->
+<!--        ) diff_counts-->
+<!--        WHERE total_count > top2_count-->
+
+<!--        ORDER BY-->
+<!--        serovar,-->
+<!--        CASE WHEN st = 'OtherST' THEN 1 ELSE 0 END,-->
+<!--        number DESC-->
+<!--        <if test="number != null">-->
+<!--            LIMIT #{number}-->
+<!--        </if>-->
+<!--    </select>-->
+
+
+
+</mapper>

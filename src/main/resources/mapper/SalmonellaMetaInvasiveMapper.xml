@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="io.renren.modules.sys.mapper.SalmonellaMetaInvasiveMapper">
+
+    <resultMap id="BaseResultMap" type="io.renren.modules.sys.entity.SalmonellaMetaInvasive">
+            <id property="strain" column="STRAIN" jdbcType="VARCHAR"/>
+            <result property="isolationSource" column="Isolation Source" jdbcType="VARCHAR"/>
+            <result property="host" column="Host" jdbcType="VARCHAR"/>
+            <result property="oneHealth" column="ONE Health" jdbcType="VARCHAR"/>
+            <result property="oneHealth2" column="ONE Health_2" jdbcType="VARCHAR"/>
+            <result property="oneHealth3" column="ONE Health_3" jdbcType="VARCHAR"/>
+            <result property="sourceOfAnimalHuman" column="Source of Animal/Human" jdbcType="VARCHAR"/>
+            <result property="originalCopy" column="Original copy" jdbcType="VARCHAR"/>
+            <result property="disease(clinicsAge)" column="Disease(Clinics/Age)" jdbcType="VARCHAR"/>
+            <result property="hostSpeciesClassfication" column="Host Species Classfication" jdbcType="VARCHAR"/>
+            <result property="collectionYear" column="Collection Year" jdbcType="VARCHAR"/>
+            <result property="country" column="Country" jdbcType="VARCHAR"/>
+            <result property="serovar" column="Serovar" jdbcType="VARCHAR"/>
+            <result property="subspecies1" column="subspecies_1" jdbcType="VARCHAR"/>
+            <result property="subspecies2" column="subspecies_2" jdbcType="VARCHAR"/>
+            <result property="st" column="ST" jdbcType="VARCHAR"/>
+            <result property="argNumfound" column="ARG_NUMFOUND" jdbcType="TINYINT"/>
+            <result property="tetracycline" column="Tetracycline" jdbcType="TINYINT"/>
+            <result property="aminoglycoside" column="Aminoglycoside" jdbcType="TINYINT"/>
+            <result property="betaLactam" column="Beta-lactam" jdbcType="TINYINT"/>
+            <result property="amphenicol" column="Amphenicol" jdbcType="TINYINT"/>
+            <result property="quinolone" column="Quinolone" jdbcType="TINYINT"/>
+            <result property="sulphonamide" column="Sulphonamide" jdbcType="TINYINT"/>
+            <result property="trimethoprim" column="Trimethoprim" jdbcType="TINYINT"/>
+            <result property="macrolide" column="Macrolide" jdbcType="TINYINT"/>
+            <result property="fosfomycin" column="Fosfomycin" jdbcType="TINYINT"/>
+            <result property="lincosamide" column="Lincosamide" jdbcType="TINYINT"/>
+            <result property="polymyxin" column="Polymyxin" jdbcType="TINYINT"/>
+            <result property="glycopeptide" column="Glycopeptide" jdbcType="TINYINT"/>
+            <result property="carbapenemY" column="Carbapenem_y" jdbcType="TINYINT"/>
+            <result property="3gc" column="3GC" jdbcType="TINYINT"/>
+            <result property="5keyArgs" column="5Key-ARGs" jdbcType="TINYINT"/>
+            <result property="file" column="file" jdbcType="VARCHAR"/>
+            <result property="gastro" column="Gastro" jdbcType="VARCHAR"/>
+            <result property="invasive" column="Invasive" jdbcType="VARCHAR"/>
+            <result property="qcnum" column="qcnum" jdbcType="TINYINT"/>
+            <result property="vfsNumfound" column="VFs_NUMFOUND" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        STRAIN,Isolation Source,Host,
+        ONE Health,ONE Health_2,ONE Health_3,
+        Source of Animal/Human,Original copy,Disease(Clinics/Age),
+        Host Species Classfication,Collection Year,Country,
+        Serovar,subspecies_1,subspecies_2,
+        ST,ARG_NUMFOUND,Tetracycline,
+        Aminoglycoside,Beta-lactam,Amphenicol,
+        Quinolone,Sulphonamide,Trimethoprim,
+        Macrolide,Fosfomycin,Lincosamide,
+        Polymyxin,Glycopeptide,Carbapenem_y,
+        3GC,5Key-ARGs,file,
+        Gastro,Invasive,qcnum,
+        VFs_NUMFOUND
+    </sql>
+</mapper>
