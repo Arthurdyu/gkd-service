@@ -23,6 +23,13 @@ public class SerovarController {
     @Autowired
     private SalmonellaMetaService salmonellaMetaService;
 
+    private SerovarController() {
+    }
+
+    public static SerovarController createSerovarController() {
+        return new SerovarController();
+    }
+
     @GetMapping("/getSerovarPiechart")
     public R getSequencesNumberPerYear(@RequestParam(required = false) String serovar){
         Map<String, Object> numberSerovar = salmonellaMetaService.getSerovarStatistics(serovar);

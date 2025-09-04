@@ -152,44 +152,88 @@ public class SalmonellaMetaServiceImpl extends ServiceImpl<SalmonellaMetaMapper,
         Map<String, Object> result = new HashMap<>();
 
         // 获取查询参数
-        String country = (String) params.get("country");
-        String serovar = (String) params.get("serovar");
-        String st = (String) params.get("st");
-        String host = (String) params.get("host");
-        String onehealth = (String) params.get("oneHealth");
+        Object countryObj = params.get("country");
+        Object serovarObj = params.get("serovar");
+        Object stObj = params.get("st");
+        Object hostObj = params.get("host");
+        Object onehealthObj = params.get("oneHealth");
         String yearStart = (String) params.get("yearStart");
         String yearEnd = (String) params.get("yearEnd");
 
         // 构建查询条件
         QueryWrapper<SalmonellaMeta> wrapper = new QueryWrapper<>();
 
-        // 添加筛选条件
-        if (StringUtils.isNotBlank(country)) {
-            wrapper.eq("country", country);
-        }
-
-        if (StringUtils.isNotBlank(serovar)) {
-            wrapper.eq("serovar", serovar);
-        }
-
-        //ST需要进行模糊匹配
-        if (StringUtils.isNotBlank(st)) {
-            if (st.startsWith("ST")) {
-                // 如果参数已经包含 "ST" 前缀，直接使用
-                wrapper.eq("st", st);
-            } else {
-                // 否则添加 "ST" 前缀
-                wrapper.eq("st", "ST" + st);
+        // 添加筛选条件 - 处理数组参数
+        if (countryObj != null) {
+            if (countryObj instanceof String[]) {
+                String[] countries = (String[]) countryObj;
+                if (countries.length > 0) {
+                    wrapper.in("country", (Object[]) countries);
+                }
+            } else if (countryObj instanceof String) {
+                wrapper.eq("country", (String) countryObj);
             }
         }
 
-
-        if (StringUtils.isNotBlank(host)) {
-            wrapper.eq("host", host);
+        if (serovarObj != null) {
+            if (serovarObj instanceof String[]) {
+                String[] serovars = (String[]) serovarObj;
+                if (serovars.length > 0) {
+                    wrapper.in("serovar", (Object[]) serovars);
+                }
+            } else if (serovarObj instanceof String) {
+                wrapper.eq("serovar", (String) serovarObj);
+            }
         }
 
-        if (StringUtils.isNotBlank(onehealth)) {
-            wrapper.eq("one_health", onehealth);
+        //ST需要进行模糊匹配
+        if (stObj != null) {
+            if (stObj instanceof String[]) {
+                String[] sts = (String[]) stObj;
+                if (sts.length > 0) {
+                    // 处理ST数组参数
+                    Object[] processedSts = new Object[sts.length];
+                    for (int i = 0; i < sts.length; i++) {
+                        if (sts[i].startsWith("ST")) {
+                            processedSts[i] = sts[i];
+                        } else {
+                            processedSts[i] = "ST" + sts[i];
+                        }
+                    }
+                    wrapper.in("st", processedSts);
+                }
+            } else if (stObj instanceof String) {
+                String st = (String) stObj;
+                if (st.startsWith("ST")) {
+                    // 如果参数已经包含 "ST" 前缀，直接使用
+                    wrapper.eq("st", st);
+                } else {
+                    // 否则添加 "ST" 前缀
+                    wrapper.eq("st", "ST" + st);
+                }
+            }
+        }
+
+        if (hostObj != null) {
+            if (hostObj instanceof String[]) {
+                String[] hosts = (String[]) hostObj;
+                if (hosts.length > 0) {
+                    wrapper.in("host", (Object[]) hosts);
+                }
+            } else if (hostObj instanceof String) {
+                wrapper.eq("host", (String) hostObj);
+            }
+        }
+
+        if (onehealthObj != null) {
+            if (onehealthObj instanceof String[]) {
+                String[] onehealths = (String[]) onehealthObj;
+                if (onehealths.length > 0) {
+                    wrapper.in("one_health", (Object[]) onehealths);
+                }
+            } else if (onehealthObj instanceof String) {
+                wrapper.eq("one_health", (String) onehealthObj);
+            }
         }
 
         // 年份范围查询
@@ -218,14 +262,22 @@ public class SalmonellaMetaServiceImpl extends ServiceImpl<SalmonellaMetaMapper,
         }
 
         // 如果指定了国家，只返回该国家的数量
-        if (StringUtils.isNotBlank(country)) {
+        if (countryObj != null && 
+            ((countryObj instanceof String && StringUtils.isNotBlank((String) countryObj)) ||
+             (countryObj instanceof String[] && ((String[]) countryObj).length > 0))) {
             Integer count = this.salmonellaMetaMapper.selectCount(wrapper);
 
             result.put("total", 1);
 
             List<Map<String, Object>> list = new ArrayList<>();
             Map<String, Object> item = new HashMap<>();
-            item.put("country", country);
+            
+            // 根据不同类型的country参数设置返回值
+            if (countryObj instanceof String[]) {
+                item.put("country", String.join(",", (String[]) countryObj));
+            } else {
+                item.put("country", countryObj);
+            }
             item.put("number", count);
             list.add(item);
 
@@ -402,7 +454,7 @@ public class SalmonellaMetaServiceImpl extends ServiceImpl<SalmonellaMetaMapper,
             // 构建列表数据
             List<Map<String, Object>> list = new ArrayList<>();
 
-            // 取前10个血清型
+            // 取前10个ST型
             int topCount = Math.min(10, allSTStats.size());
             for (int i = 0; i < topCount; i++) {
                 Map<String, Object> stat = allSTStats.get(i);
@@ -412,7 +464,7 @@ public class SalmonellaMetaServiceImpl extends ServiceImpl<SalmonellaMetaMapper,
                 list.add(item);
             }
 
-            // 计算并添加OtherSerovars
+            // 计算并添加OtherSTs
             if (allSTStats.size() > 10) {
                 long otherCount = 0;
                 for (int i = 10; i < allSTStats.size(); i++) {
@@ -420,19 +472,71 @@ public class SalmonellaMetaServiceImpl extends ServiceImpl<SalmonellaMetaMapper,
                     otherCount += ((Number) stat.get("value")).longValue();
                 }
                 Map<String, Object> otherItem = new HashMap<>();
-                otherItem.put("st", "OtherST");
+                otherItem.put("st", "OtherSTs");
                 otherItem.put("number", otherCount);
                 list.add(otherItem);
             }
 
             result.put("list", list);
-            return result;
         }
         return result;
     }
 
+    @Override
+    public Map<String, Object> getHostStatistics(String host) {
+        Map<String, Object> result = new HashMap<>();
+        if (host != null && !host.isEmpty()) {
+            // 如果指定了host，只返回该host的数量
+            QueryWrapper<SalmonellaMeta> wrapper = new QueryWrapper<>();
+            wrapper.eq("host", host);
+
+            Integer count = this.count(wrapper);
+
+            result.put("total", 1);
+
+            // 构建列表数据
+            List<Map<String, Object>> list = new ArrayList<>();
+            Map<String, Object> item = new HashMap<>();
+            item.put("host", host);
+            item.put("number", count);
+            list.add(item);
+            result.put("list", list);
+        } else {
+            // 如果没有指定宿主，返回所有宿主的统计数据
+            List<Map<String, Object>> allHostStats = salmonellaMetaMapper.getHostStatistics();
+
+            // 计算总数
+            int total = allHostStats.size();
+            result.put("total", total);
+
+            // 构建列表数据
+            List<Map<String, Object>> list = new ArrayList<>();
+
+            // 取前200个宿主
+            int topCount = Math.min(200, allHostStats.size());
+            for (int i = 0; i < topCount; i++) {
+                Map<String, Object> stat = allHostStats.get(i);
+                Map<String, Object> item = new HashMap<>();
+                item.put("host", stat.get("name"));
+                item.put("number", stat.get("value"));
+                list.add(item);
+            }
+
+            // 计算并添加OtherHosts
+            if (allHostStats.size() > 200) {
+                long otherCount = 0;
+                for (int i = 10; i < allHostStats.size(); i++) {
+                    Map<String, Object> stat = allHostStats.get(i);
+                    otherCount += ((Number) stat.get("value")).longValue();
+                }
+                Map<String, Object> otherItem = new HashMap<>();
+                otherItem.put("host", "OtherHosts");
+                otherItem.put("number", otherCount);
+                list.add(otherItem);
+            }
+
+            result.put("list", list);
+        }
+        return result;
+    }
 }
-
-
-
-

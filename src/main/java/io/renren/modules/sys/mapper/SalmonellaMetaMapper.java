@@ -63,8 +63,10 @@ public interface SalmonellaMetaMapper extends BaseMapper<SalmonellaMeta> {
     List<Map<String, Object>> getCountryStatisticsWithConditions(
             @Param("ew") QueryWrapper<SalmonellaMeta> wrapper
     );
+    
+    /*
+    * 统计宿主及其数量
+    * */
+    @Select("SELECT host as name, COUNT(*) as value FROM salmonella_meta WHERE host IS NOT NULL AND host != '' GROUP BY host ORDER BY COUNT(*) DESC")
+    List<Map<String, Object>> getHostStatistics();
 }
-
-
-
-

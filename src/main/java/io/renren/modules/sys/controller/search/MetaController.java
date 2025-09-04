@@ -45,6 +45,8 @@ public class MetaController {
             @RequestParam Integer curPage,
             @RequestParam Integer limit) {
 
+        System.out.println("####Received curPage: " + curPage);
+        System.out.println("Received limit: " + limit);
         // 构建查询参数Map
         Map<String, Object> params = new HashMap<>();
         params.put("strain", strain);

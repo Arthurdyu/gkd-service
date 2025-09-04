@@ -27,4 +27,11 @@ public interface SalmonellaMetaService extends IService<SalmonellaMeta> {
     Map<String, Object> getSerovarSTCorrespondenceData(String serovar, String st, Integer number);
 
     Map<String, Object> getSTStatistics(String st);
+    
+    /**
+     * 获取宿主统计信息
+     * @param host 宿主参数（可选）
+     * @return 宿主统计信息
+     */
+    Map<String, Object> getHostStatistics(String host);
 }

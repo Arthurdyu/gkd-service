@@ -21,11 +21,11 @@ public class MapController {
 
     @GetMapping("/getWorldMapValue")
     public R getWorldMapValue(
-            @RequestParam(required = false) String country,
-            @RequestParam(required = false) String serovar,
-            @RequestParam(required = false) String st,
-            @RequestParam(required = false) String host,
-            @RequestParam(required = false) String onehealth,
+            @RequestParam(required = false) String[] country,
+            @RequestParam(required = false) String[] serovar,
+            @RequestParam(required = false) String[] st,
+            @RequestParam(required = false) String[] host,
+            @RequestParam(required = false) String[] onehealth,
             @RequestParam(required = false) String yearStart,
             @RequestParam(required = false) String yearEnd) {
 
