@@ -23,7 +23,6 @@ public class HostListController {
 
     @Autowired
     private SalmonellaMetaService salmonellaMetaService;
-
     /**
      * 获取宿主统计信息
      * @param host 宿主参数
