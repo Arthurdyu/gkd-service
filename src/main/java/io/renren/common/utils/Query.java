@@ -1,11 +1,3 @@
-/**
- * Copyright (c) 2016-2019 人人开源 All rights reserved.
- *
- * https://www.renren.io
- *
- * 版权所有，侵权必究！
- */
-
 package io.renren.common.utils;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -29,47 +21,41 @@ public class Query<T> {
 
     public IPage<T> getPage(Map<String, Object> params, String defaultOrderField, boolean isAsc) {
         //分页参数
-        long curPage = params.get("curPage") != null ? Integer.parseInt(params.get("curPage").toString()) : 1;
-        long limit = params.get("limit") != null ? Integer.parseInt(params.get("limit").toString()) : 10;
+        long curPage = 1;
+        long limit = 10;
 
+        // 优先使用Constant定义的参数名
         if(params.get(Constant.PAGE) != null){
             curPage = Long.parseLong((String)params.get(Constant.PAGE));
+        } else if (params.get("curPage") != null) {
+            curPage = Long.parseLong(params.get("curPage").toString());
         }
+        
         if(params.get(Constant.LIMIT) != null){
             limit = Long.parseLong((String)params.get(Constant.LIMIT));
+        } else if (params.get("limit") != null) {
+            limit = Long.parseLong(params.get("limit").toString());
         }
+
+        // 添加导出场景的大数据量支持
+        // 如果 limit 超过常规分页限制，则允许更大的值（用于数据导出）
+        if (limit > 1000) {
+            // 设置一个合理的最大值，防止内存溢出
+            limit = Math.min(limit, 10000);
+        }
+        // 移除了对500-1000之间limit值的限制，允许这些值正常使用
 
         //分页对象
         Page<T> page = new Page<>(curPage, limit);
 
-        //分页参数
-        params.put(Constant.PAGE, page);
-
         //排序字段
-        //防止SQL注入（因为sidx、order是通过拼接SQL实现排序的，会有SQL注入风险）
-        String orderField = SQLFilter.sqlInject((String)params.get(Constant.ORDER_FIELD));
-        String order = (String)params.get(Constant.ORDER);
-
-
-        //前端字段排序
-        if(StringUtils.isNotEmpty(orderField) && StringUtils.isNotEmpty(order)){
-            if(Constant.ASC.equalsIgnoreCase(order)) {
-                return  page.addOrder(OrderItem.asc(orderField));
-            }else {
-                return page.addOrder(OrderItem.desc(orderField));
+        if (StringUtils.isNotBlank(defaultOrderField)) {
+            defaultOrderField = SQLFilter.sqlInject(defaultOrderField);
+            if (isAsc) {
+                page.addOrder(OrderItem.asc(defaultOrderField));
+            } else {
+                page.addOrder(OrderItem.desc(defaultOrderField));
             }
-        }
-
-        //没有排序字段，则不排序
-        if(StringUtils.isBlank(defaultOrderField)){
-            return page;
-        }
-
-        //默认排序
-        if(isAsc) {
-            page.addOrder(OrderItem.asc(defaultOrderField));
-        }else {
-            page.addOrder(OrderItem.desc(defaultOrderField));
         }
 
         return page;
