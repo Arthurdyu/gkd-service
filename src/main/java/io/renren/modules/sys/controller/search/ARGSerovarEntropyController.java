@@ -37,7 +37,9 @@ public class ARGSerovarEntropyController {
             @RequestParam(required = false) Double serovarEntropy,
 
             @RequestParam(required = false) Integer curPage,
-            @RequestParam(required = false) Integer limit) {
+            @RequestParam(required = false) Integer limit,
+            @RequestParam(required = false) String sidx,
+            @RequestParam(required = false) String order) {
 
         System.out.println("####Received curPage: " + curPage);
         System.out.println("Received limit: " + limit);
@@ -50,6 +52,8 @@ public class ARGSerovarEntropyController {
         params.put("totalGenomeNumberOfTheSerovar", totalGenomeNumberOfTheSerovar);
         params.put("percent", percent);
         params.put("serovarEntropy", serovarEntropy);
+        params.put("sidx", sidx);
+        params.put("order", order);
 
         if(curPage != null){
             params.put("curPage", String.valueOf(curPage));

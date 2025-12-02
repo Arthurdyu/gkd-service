@@ -39,11 +39,15 @@ public class MetaController {
             @RequestParam(required = false) String oneHealth,
             @RequestParam(required = false) String oneHealth2,
             @RequestParam(required = false) String oneHealth3,
+            @RequestParam(required = false) String argList,
+            @RequestParam(required = false) String plasmidList,
             @RequestParam(required = false) Integer argNumber,
             @RequestParam(required = false) Integer vfNumber,
             @RequestParam(required = false) String invasive,
             @RequestParam Integer curPage,
-            @RequestParam Integer limit) {
+            @RequestParam Integer limit,
+            @RequestParam(required = false) String sidx,
+            @RequestParam(required = false) String order) {
 
         System.out.println("####Received curPage: " + curPage);
         System.out.println("Received limit: " + limit);
@@ -60,11 +64,15 @@ public class MetaController {
         params.put("oneHealth", oneHealth);
         params.put("oneHealth2", oneHealth2);
         params.put("oneHealth3", oneHealth3);
+        params.put("argList", argList);
+        params.put("plasmidList", plasmidList);
         params.put("argNumber", argNumber);
         params.put("vfNumber", vfNumber);
         params.put("invasive", invasive);
         params.put("curPage", String.valueOf(curPage));
         params.put("limit", String.valueOf(limit));
+        params.put("sidx", sidx);
+        params.put("order", order);
 
         PageUtils page = salmonellaMetaService.queryPage(params);
 
@@ -91,4 +99,3 @@ public class MetaController {
         return R.ok().put("data", pladmid);
     }
 }
-

@@ -45,10 +45,15 @@ public class ARGEntropyController {
             @RequestParam(required = false) Double nichePrevalence,
 
             @RequestParam(required = false) Integer curPage,
-            @RequestParam(required = false) Integer limit) {
+            @RequestParam(required = false) Integer limit,
+            @RequestParam(required = false) String sidx,
+            @RequestParam(required = false) String order) {
 
         System.out.println("####Received curPage: " + curPage);
         System.out.println("Received limit: " + limit);
+        System.out.println("Received sidx: " + sidx);
+        System.out.println("Received order: " + order);
+        
         // 构建查询参数Map
         Map<String, Object> params = new HashMap<>();
         params.put("arg", arg);
@@ -66,6 +71,9 @@ public class ARGEntropyController {
         params.put("nicheNumber", nicheNumber);
         params.put("totalNicheNumber", totalNicheNumber);
         params.put("nichePrevalence", nichePrevalence);
+
+        params.put("sidx", sidx);
+        params.put("order", order);
 
 
 

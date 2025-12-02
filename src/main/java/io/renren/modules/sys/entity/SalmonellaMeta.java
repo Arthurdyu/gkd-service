@@ -17,6 +17,7 @@ public class SalmonellaMeta implements Serializable {
     /**
      * 
      */
+    @TableId(value = "strain", type = IdType.NONE)
     private String strain;
 
     /**

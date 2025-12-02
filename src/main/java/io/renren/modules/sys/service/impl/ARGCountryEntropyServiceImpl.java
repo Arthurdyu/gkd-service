@@ -37,6 +37,9 @@ public class ARGCountryEntropyServiceImpl extends ServiceImpl<ARGCountryEntropyM
         Double countryPercent = (Double) params.get("countryPercent");
         Double countryEntropy = (Double) params.get("countryEntropy");
 
+        // 添加调试日志
+        System.out.println("Service received params: " + params);
+
         // 构建查询条件
         QueryWrapper<ARGCountryEntropy> wrapper = new QueryWrapper<>();
 
@@ -64,26 +67,36 @@ public class ARGCountryEntropyServiceImpl extends ServiceImpl<ARGCountryEntropyM
         // 添加排序支持
         String sidx = (String) params.get("sidx");
         String order = (String) params.get("order");
-        
+    
+        System.out.println("Sorting params - sidx: " + sidx + ", order: " + order);
+    
         if (StringUtils.isNotBlank(sidx) && StringUtils.isNotBlank(order)) {
+            // 将Java字段名转换为数据库字段名
+            String dbColumn = convertToDatabaseColumn(sidx);
             if ("asc".equalsIgnoreCase(order)) {
-                wrapper.orderByAsc(sidx);
+                wrapper.orderByAsc(dbColumn);
+                System.out.println("Applied ascending sort by: " + dbColumn);
             } else {
-                wrapper.orderByDesc(sidx);
+                wrapper.orderByDesc(dbColumn);
+                System.out.println("Applied descending sort by: " + dbColumn);
             }
+        } else {
+            // 默认按arg字段升序排序
+            wrapper.orderByAsc("arg");
+            System.out.println("Applied default sort by: arg");
         }
 
         // 获取分页参数
         IPage<ARGCountryEntropy> pageParam = new Query<ARGCountryEntropy>().getPage(params);
-        
+    
         System.out.println("Service - Requested page size: " + pageParam.getSize());
         System.out.println("Service - Requested page num: " + pageParam.getCurrent());
-        
+    
         // 对于大数据量导出场景，直接使用自定义分页查询
         if (pageParam.getSize() > 1000) {
             System.out.println("Service - Using custom page handling for large dataset");
             // 创建新的分页对象，避免MyBatis Plus插件的限制
-            Page<ARGCountryEntropy> customPage = new Page<>(pageParam.getCurrent(), pageParam.getSize(), false);
+            Page<ARGCountryEntropy> customPage = new Page<>(pageParam.getCurrent(), pageParam.getSize(), true);
             System.out.println("Service - Custom page size: " + customPage.getSize());
             System.out.println("Service - Custom page num: " + customPage.getCurrent());
             IPage<ARGCountryEntropy> page = this.argCountryEntropyMapper.selectPage(customPage, wrapper);
@@ -98,6 +111,24 @@ public class ARGCountryEntropyServiceImpl extends ServiceImpl<ARGCountryEntropyM
             );
             System.out.println("Service - Actual result size: " + page.getRecords().size());
             return new PageUtils(page);
+        }
+    }
+    
+    /**
+     * 将Java字段名转换为数据库字段名
+     * @param javaField Java字段名
+     * @return 数据库字段名
+     */
+    private String convertToDatabaseColumn(String javaField) {
+        switch (javaField) {
+            case "genomeNumberOfCountryCarryingTheARG":
+                return "Genome_number_of_country_carrying_the_ARG";
+            case "totalGenomeNumberOfTheCountry":
+                return "Total_genome_number_of_the_country";
+            case "countryEntropy":
+                return "Country_Entropy";
+            default:
+                return javaField;
         }
     }
 }

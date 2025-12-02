@@ -8,6 +8,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 import java.util.Map;
@@ -21,8 +22,10 @@ import java.util.Map;
 @Mapper
 public interface SalmonellaMetaMapper extends BaseMapper<SalmonellaMeta> {
 
+    @Update("UPDATE salmonella_meta SET arg_list = (SELECT args FROM salmonella_args_colums WHERE strain = salmonella_meta.strain)")
+    int updateArgList();
 
-    @Select("SELECT arg_list FROM salmonella_meta WHERE strain = #{strain}")
+    @Select("SELECT args FROM salmonella_args_colums WHERE strain = #{strain}")
     String getArgList(String strain);
 
     @Select("SELECT plasmid_list FROM salmonella_meta WHERE strain = #{strain}")

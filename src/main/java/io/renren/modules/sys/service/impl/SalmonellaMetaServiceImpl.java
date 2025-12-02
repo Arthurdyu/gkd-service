@@ -40,6 +40,8 @@ public class SalmonellaMetaServiceImpl extends ServiceImpl<SalmonellaMetaMapper,
         String oneHealth = (String) params.get("oneHealth");
         String oneHealth2 = (String) params.get("oneHealth2");
         String oneHealth3 = (String) params.get("oneHealth3");
+        String argList = (String) params.get("argList");
+        String plasmidList = (String) params.get("plasmidList");
         Integer argNumber = (Integer) params.get("argNumber");
         Integer vfNumber = (Integer) params.get("vfNumber");
         String invasive = (String) params.get("invasive");
@@ -119,10 +121,22 @@ public class SalmonellaMetaServiceImpl extends ServiceImpl<SalmonellaMetaMapper,
         }
         selectFields.add("arg_number");
 
+        // plasmidList列表模糊查询
+        if (StringUtils.isNotBlank(plasmidList)) {
+            wrapper.like("plasmid_list", plasmidList);
+        }
+        selectFields.add("plasmid_list");
+
         if (vfNumber != null) {
             wrapper.eq("vf_number", vfNumber);
         }
         selectFields.add("vf_number");
+
+        // ARG列表模糊查询
+        if (StringUtils.isNotBlank(argList)) {
+            wrapper.like("arg_list", argList);
+        }
+        selectFields.add("arg_list");
 
         // 指定要返回的字段
         if (!selectFields.isEmpty()) {
@@ -130,10 +144,26 @@ public class SalmonellaMetaServiceImpl extends ServiceImpl<SalmonellaMetaMapper,
         }
 
         //分页查询
-        IPage<SalmonellaMeta> page = this.page(
-                new Query<SalmonellaMeta>().getPage(params),
-                wrapper
-        );
+        // 获取排序参数
+        String sidx = (String) params.get("sidx");
+        String order = (String) params.get("order");
+        
+        // 创建分页对象
+        IPage<SalmonellaMeta> page;
+        if (StringUtils.isNotBlank(sidx)) {
+            // 如果提供了排序字段，则应用排序
+            boolean isAsc = "asc".equalsIgnoreCase(order);
+            page = this.page(
+                    new Query<SalmonellaMeta>().getPage(params, sidx, isAsc),
+                    wrapper
+            );
+        } else {
+            // 如果没有提供排序字段，则使用默认分页
+            page = this.page(
+                    new Query<SalmonellaMeta>().getPage(params),
+                    wrapper
+            );
+        }
         return new PageUtils(page);
     }
 

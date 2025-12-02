@@ -35,7 +35,9 @@ public class ARGHostEntropyController  {
             @RequestParam(required = false) Integer totalGenomeNumberOfTheHost,
             @RequestParam(required = false) Double percent,
             @RequestParam(required = false) Integer curPage,
-            @RequestParam(required = false) Integer limit) {
+            @RequestParam(required = false) Integer limit,
+            @RequestParam(required = false) String sidx,
+            @RequestParam(required = false) String order) {
         System.out.println("####Received curPage: " + curPage);
         System.out.println("Received limit: " + limit);
 
@@ -47,6 +49,8 @@ public class ARGHostEntropyController  {
         params.put("totalGenomeNumberOfTheHost", totalGenomeNumberOfTheHost);
         params.put("percent", percent);
         params.put("hostEntropy", hostEntropy);
+        params.put("sidx", sidx);
+        params.put("order", order);
 
         if (curPage != null) {
             params.put("curPage", String.valueOf(curPage));
