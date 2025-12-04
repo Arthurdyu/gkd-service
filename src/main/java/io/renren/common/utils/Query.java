@@ -41,7 +41,7 @@ public class Query<T> {
         // 如果 limit 超过常规分页限制，则允许更大的值（用于数据导出）
         if (limit > 1000) {
             // 设置一个合理的最大值，防止内存溢出
-            limit = Math.min(limit, 10000);
+            limit = Math.min(limit, 1000000);
         }
         // 移除了对500-1000之间limit值的限制，允许这些值正常使用
 

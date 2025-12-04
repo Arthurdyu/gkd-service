@@ -1,4 +1,4 @@
-package io.renren.modules.sys.controller.resource;
+package io.renren.modules.sys.controller.analysis;
 
 import io.renren.common.utils.R;
 import io.renren.modules.sys.service.SalmonellaMetaService;
@@ -18,8 +18,8 @@ import java.util.Map;
  * 3.在service调用mapper
  **/
 @RestController
-@RequestMapping("/resource")
-public class HostListController {
+@RequestMapping("/analysis")
+public class BasicChartController {
 
     @Autowired
     private SalmonellaMetaService salmonellaMetaService;
