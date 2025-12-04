@@ -152,9 +152,11 @@ public class SalmonellaMetaServiceImpl extends ServiceImpl<SalmonellaMetaMapper,
         IPage<SalmonellaMeta> page;
         if (StringUtils.isNotBlank(sidx)) {
             // 如果提供了排序字段，则应用排序
+            // 需要将Java字段名转换为数据库字段名
+            String dbColumn = convertJavaFieldToDbColumn(sidx);
             boolean isAsc = "asc".equalsIgnoreCase(order);
             page = this.page(
-                    new Query<SalmonellaMeta>().getPage(params, sidx, isAsc),
+                    new Query<SalmonellaMeta>().getPage(params, dbColumn, isAsc),
                     wrapper
             );
         } else {
@@ -568,5 +570,91 @@ public class SalmonellaMetaServiceImpl extends ServiceImpl<SalmonellaMetaMapper,
             result.put("list", list);
         }
         return result;
+    }
+
+    /**
+     * 将Java字段名转换为数据库字段名
+     * @param javaField Java字段名
+     * @return 数据库字段名
+     */
+    private String convertJavaFieldToDbColumn(String javaField) {
+        switch (javaField) {
+            case "strain":
+                return "strain";
+            case "collectionYear":
+                return "collection_year";
+            case "country":
+                return "country";
+            case "isolationSource":
+                return "isolation_source";
+            case "host":
+                return "host";
+            case "oneHealth":
+                return "one_health";
+            case "oneHealth2":
+                return "one_health_secondary";
+            case "oneHealth3":
+                return "one_health_tertiary";
+            case "sourceOfAnimalHuman":
+                return "source_of_animal_human";
+            case "originalCopy":
+                return "original_copy";
+            case "diseaseDetail":
+                return "disease_detail";
+            case "hostSpeciesClassfication":
+                return "host_species_classfication";
+            case "serovar":
+                return "serovar";
+            case "subspecies1":
+                return "subspecies_1";
+            case "subspecies2":
+                return "subspecies_2";
+            case "st":
+                return "st";
+            case "argNumber":
+                return "arg_number";
+            case "argList":
+                return "arg_list";
+            case "tetracycline":
+                return "tetracycline";
+            case "aminoglycoside":
+                return "aminoglycoside";
+            case "betalactam":
+                return "betalactam";
+            case "amphenicol":
+                return "amphenicol";
+            case "quinolone":
+                return "quinolone";
+            case "sulphonamide":
+                return "sulphonamide";
+            case "trimethoprim":
+                return "trimethoprim";
+            case "macrolide":
+                return "macrolide";
+            case "fosfomycin":
+                return "fosfomycin";
+            case "lincosamide":
+                return "lincosamide";
+            case "polymyxin":
+                return "polymyxin";
+            case "glycopeptide":
+                return "glycopeptide";
+            case "carbapenemY":
+                return "carbapenem_y";
+            case "thirdGenerationEphalosporins":
+                return "third_generation_ephalosporins";
+            case "fiveKeyArgs":
+                return "five_key_args";
+            case "pasmidNumber":
+                return "pasmid_number";
+            case "plasmidList":
+                return "plasmid_list";
+            case "invasiveIndex":
+                return "invasive_index";
+            case "vfNumber":
+                return "vf_number";
+            default:
+                return javaField; // 如果找不到匹配项，返回原字段名
+        }
     }
 }
